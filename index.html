@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Quả Cầu Pha Lê Tím • Happy Birthday Phươnggg 🎂💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at center, #2e1065 0%, #110524 65%, #060110 100%);
+            color: #f3e8ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 16px;
+        }
+
+        /* Canvas hiệu ứng nền & pháo hoa */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ================= GIAI ĐOẠN 1: QUẢ CẦU PHA LÊ & THỔI NẾN ================= */
+        #globe-stage {
+            position: relative;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .top-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #e9d5ff;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(216, 180, 254, 0.4);
+            padding: 6px 16px;
+            border-radius: 50px;
+            margin-bottom: 24px;
+        }
+
+        /* Ngọn nến ước nguyện xuất hiện ở bước 2 */
+        .candle-wrapper {
+            height: 65px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: -8px;
+            z-index: 20;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.6s ease;
+            pointer-events: none;
+        }
+
+        .candle-wrapper.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .flame {
+            width: 18px;
+            height: 28px;
+            background: radial-gradient(circle at bottom, #fff 10%, #fde047 50%, #f97316 90%);
+            border-radius: 50% 50% 35% 35%;
+            box-shadow: 0 0 20px #fde047, 0 0 40px #f59e0b;
+            animation: flicker 0.25s infinite alternate;
+            margin-bottom: 3px;
+        }
+
+        .candle-body {
+            width: 12px;
+            height: 30px;
+            background: linear-gradient(to right, #f5d0fe, #d946ef);
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* Quả cầu pha lê chứa hoa tím */
+        .crystal-globe {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.25) 0%, rgba(168, 85, 247, 0.15) 45%, rgba(46, 16, 101, 0.75) 100%);
+            border: 2px solid rgba(233, 213, 255, 0.5);
+            box-shadow: 
+                inset 0 0 35px rgba(216, 180, 254, 0.45),
+                0 0 50px rgba(168, 85, 247, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        /* Ánh phản chiếu thủy tinh */
+        .crystal-globe::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 28px;
+            width: 65px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            transform: rotate(-32deg);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #globe-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Đế quả cầu */
+        .globe-pedestal {
+            width: 150px;
+            height: 32px;
+            background: linear-gradient(180deg, #581c87, #2e1065);
+            border: 1.5px solid rgba(216, 180, 254, 0.4);
+            border-radius: 12px 12px 24px 24px;
+            margin-top: -12px;
+            z-index: 12;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #f3e8ff;
+            letter-spacing: 1px;
+        }
+
+        .globe-prompt {
+            margin-top: 26px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #e9d5ff;
+            max-width: 340px;
+            line-height: 1.5;
+            min-height: 52px;
+        }
+
+        .shake-globe {
+            animation: globeShake 0.45s ease-in-out;
+        }
+
+        /* ================= GIAI ĐOẠN 2: THIỆP LẮNG ĐỌNG ================= */
+        #wish-stage {
+            display: none;
+            position: relative;
+            z-index: 25;
+            width: 100%;
+            max-width: 590px;
+            max-height: 86vh;
+            overflow-y: auto;
+            background: linear-gradient(155deg, rgba(46, 16, 101, 0.88), rgba(20, 6, 44, 0.95));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(216, 180, 254, 0.45);
+            border-radius: 30px;
+            padding: 34px 26px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 50px rgba(192, 132, 252, 0.4);
+            opacity: 0;
+            transform: scale(0.85) translateY(35px);
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #wish-stage::-webkit-scrollbar {
+            width: 5px;
+        }
+        #wish-stage::-webkit-scrollbar-thumb {
+            background: rgba(216, 180, 254, 0.4);
+            border-radius: 10px;
+        }
+
+        #wish-stage.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .bouquet-header {
+            text-align: center;
+            font-size: 1.6rem;
+            letter-spacing: 5px;
+            margin-bottom: 8px;
+        }
+
+        .wish-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.3rem;
+            text-align: center;
+            background: linear-gradient(to right, #ffffff, #f5d0fe, #d8b4fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 18px;
+            line-height: 1.25;
+        }
+
+        .wish-body {
+            font-size: 1.03rem;
+            line-height: 1.82;
+            color: #f3e8ff;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px 18px;
+            border-radius: 18px;
+            border-left: 3.5px solid #c084fc;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: #e879f9;
+            vertical-align: middle;
+            animation: flicker 0.5s infinite;
+        }
+
+        .wish-footer {
+            margin-top: 22px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .wish-footer.visible {
+            opacity: 1;
+        }
+
+        .love-banner {
+            font-weight: 700;
+            font-size: 1.06rem;
+            color: #f0abfc;
+            margin-bottom: 14px;
+        }
+
+        .sparkle-btn {
+            background: linear-gradient(135deg, #9333ea, #d946ef);
+            color: #fff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 0.94rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(192, 132, 252, 0.45);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.08) rotate(2deg); }
+        }
+
+        @keyframes globeShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg) scale(1.04); }
+            50% { transform: rotate(10deg) scale(1.04); }
+            75% { transform: rotate(-6deg); }
+        }
+
+        @media (max-width: 480px) {
+            .wish-title { font-size: 1.85rem; }
+            .wish-body { font-size: 0.95rem; padding: 16px 14px; }
+            #wish-stage { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- GIAI ĐOẠN 1: QUẢ CẦU PHA LÊ HOA TÍM & NẾN ƯỚC NGUYỆN -->
+    <div id="globe-stage">
+        <div class="top-label">🔮 MAGIC CRYSTAL • PHƯƠNGGG</div>
+
+        <!-- Ngọn nến ước nguyện -->
+        <div class="candle-wrapper" id="candle" onclick="blowCandle()">
+            <div class="flame" id="flame"></div>
+            <div class="candle-body"></div>
+        </div>
+
+        <!-- Quả cầu pha lê -->
+        <div class="crystal-globe" id="globe" onclick="tapGlobe()">
+            <canvas id="globe-canvas" width="240" height="240"></canvas>
+        </div>
+
+        <div class="globe-pedestal">HAPPY BIRTHDAY</div>
+
+        <div class="globe-prompt" id="globe-prompt">
+            Chạm 3 lần vào quả cầu pha lê để đánh thức đóa hoa tím bên trong nhé ✨ (0/3)
+        </div>
+    </div>
+
+    <!-- GIAI ĐOẠN 2: LỜI CHÚC SINH NHẬT -->
+    <div id="wish-stage">
+        <div class="bouquet-header">🪻 💜 🌸 💜 🪻</div>
+        <h1 class="wish-title">Ú òa! HAPPY BIRTHDAY PHƯƠNGGG 🥳💗</h1>
+        <div class="wish-body">
+            <span id="typed-msg"></span><span class="cursor" id="cursor"></span>
+        </div>
+        <div class="wish-footer" id="wish-footer">
+            <div class="love-banner">LOVE YOUUU, SINH NHẬT VUI VẺ NHÉ PHƯƠNGHH! 💕</div>
+            <button class="sparkle-btn" onclick="launchMagicBurst()">Thả thêm pháo hoa tím 🌸✨</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= 1. VẼ ĐÓA HOA TÍM & BỤI TIÊN TRONG QUẢ CẦU =================
+        const gCanvas = document.getElementById('globe-canvas');
+        const gCtx = gCanvas.getContext('2d');
+        let tapCount = 0;
+        let flowerBloom = 0.25; // Ban đầu là nụ hoa nhỏ, chạm 3 lần sẽ nở rộ
+        let swirlSpeed = 1;
+
+        const snowParticles = Array.from({ length: 40 }, () => ({
+            x: Math.random() * 240,
+            y: Math.random() * 240,
+            r: Math.random() * 2.2 + 0.8,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: (Math.random() - 0.5) * 0.8,
+            color: Math.random() > 0.4 ? '#f5d0fe' : '#fde047'
+        }));
+
+        function drawMiniFlower(x, y, radius, scale) {
+            const r = radius * scale;
+            gCtx.save();
+            gCtx.translate(x, y);
+            gCtx.shadowBlur = 15;
+            gCtx.shadowColor = '#d946ef';
+
+            for (let i = 0; i < 7; i++) {
+                gCtx.save();
+                gCtx.rotate((i * Math.PI * 2) / 7);
+                gCtx.beginPath();
+                gCtx.moveTo(0, 0);
+                gCtx.bezierCurveTo(-r * 0.4, -r * 0.35, -r * 0.35, -r, 0, -r * 1.1);
+                gCtx.bezierCurveTo(r * 0.35, -r, r * 0.4, -r * 0.35, 0, 0);
+                gCtx.fillStyle = i % 2 === 0 ? '#d8b4fe' : '#c084fc';
+                gCtx.fill();
+                gCtx.restore();
+            }
+
+            gCtx.beginPath();
+            gCtx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+            gCtx.fillStyle = '#fde047';
+            gCtx.fill();
+            gCtx.restore();
+        }
+
+        function animateGlobe() {
+            gCtx.clearRect(0, 0, 240, 240);
+
+            // Vẽ cành và lá bên trong quả cầu
+            gCtx.save();
+            gCtx.strokeStyle = '#10b981';
+            gCtx.lineWidth = 3;
+            gCtx.beginPath();
+            gCtx.moveTo(120, 235);
+            gCtx.quadraticCurveTo(115, 175, 120, 125);
+            gCtx.moveTo(120, 235);
+            gCtx.quadraticCurveTo(90, 185, 82, 148);
+            gCtx.moveTo(120, 235);
+            gCtx.quadraticCurveTo(150, 185, 158, 148);
+            gCtx.stroke();
+            gCtx.restore();
+
+            // Vẽ 3 bông hoa tím nở dần theo số lần chạm
+            const targetBloom = 0.25 + tapCount * 0.25;
+            flowerBloom += (targetBloom - flowerBloom) * 0.08;
+
+            drawMiniFlower(120, 120, 32, flowerBloom);
+            drawMiniFlower(82, 145, 24, flowerBloom);
+            drawMiniFlower(158, 145, 24, flowerBloom);
+
+            // Vẽ bụi tiên xoay trong quả cầu
+            snowParticles.forEach(p => {
+                p.x += p.vx * swirlSpeed;
+                p.y += p.vy * swirlSpeed;
+                if (p.x < 10 || p.x > 230) p.vx *= -1;
+                if (p.y < 10 || p.y > 230) p.vy *= -1;
+
+                gCtx.beginPath();
+                gCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                gCtx.fillStyle = p.color;
+                gCtx.fill();
+            });
+
+            swirlSpeed += (1 - swirlSpeed) * 0.03;
+            requestAnimationFrame(animateGlobe);
+        }
+        animateGlobe();
+
+        // ================= 2. TƯƠNG TÁC LẮC QUẢ CẦU & THỔI NẾN =================
+        const globeEl = document.getElementById('globe');
+        const promptEl = document.getElementById('globe-prompt');
+        const candleEl = document.getElementById('candle');
+        let candleReady = false;
+
+        function tapGlobe() {
+            if (tapCount >= 3) return;
+            tapCount++;
+            swirlSpeed = 6; // Bụi tiên xoay cuộn mạnh lên
+
+            globeEl.classList.remove('shake-globe');
+            void globeEl.offsetWidth;
+            globeEl.classList.add('shake-globe');
+
+            if (tapCount === 1) {
+                promptEl.innerText = "Nụ hoa tím bắt đầu hé nở rồi kìa! Chạm thêm nhé ✨ (1/3)";
+            } else if (tapCount === 2) {
+                promptEl.innerText = "Thêm một chạm nữa để hoa nở rực rỡ nhất nào 💜 (2/3)";
+            } else if (tapCount === 3) {
+                candleReady = true;
+                candleEl.classList.add('active');
+                promptEl.innerHTML = "Đóa hoa đã nở rộ! Nhắm mắt ước một điều rồi <b>chạm vào ngọn nến</b> để thổi nến nhé 🕯️✨";
+                promptEl.style.color = "#fde047";
+            }
+        }
+
+        function blowCandle() {
+            if (!candleReady) return;
+            candleReady = false;
+
+            // Tắt ngọn lửa
+            document.getElementById('flame').style.display = 'none';
+            promptEl.innerText = "Phùuuu... Điều ước đã được gửi đi! 🎉";
+
+            setTimeout(() => {
+                const globeStage = document.getElementById('globe-stage');
+                const wishStage = document.getElementById('wish-stage');
+
+                globeStage.style.opacity = '0';
+                globeStage.style.transform = 'scale(0.8)';
+
+                setTimeout(() => {
+                    globeStage.style.display = 'none';
+                    wishStage.style.display = 'block';
+                    launchMagicBurst();
+
+                    setTimeout(() => {
+                        wishStage.classList.add('show');
+                        startTyping();
+                    }, 50);
+                }, 500);
+            }, 600);
+        }
+
+        // ================= 3. HIỆU ỨNG GÕ CHỮ & PHÁO HOA TÍM =================
+        const birthdayText = `Chúc mừng sinh nhật bà thêm một tuổi nhưng độ đáng yêu thì phải tăng gấp đôi nha =))) Chúc bà tuổi mới luôn vui vẻ, xinh đẹp, tiền vô như nước, học hành thuận lợi, làm gì cũng suôn sẻ và đặc biệt là luôn gặp được những điều thật tuyệt vời.
+
+Mong là năm nay bà sẽ có thêm thật nhiều trải nghiệm mới, đi được nhiều nơi, ăn được nhiều món ngon, gặp được nhiều người tốt và có thật nhiều khoảnh khắc khiến bà phải cười thật tươi. Buồn thì ít thôi, vui thì nhiều vào, chuyện gì không vui cứ để nó qua một bên, vì cuộc đời còn nhiều điều xinh đẹp đang chờ bà lắm.
+
+Mong rằng sau này chúng ta vẫn sẽ cùng nhau tạo ra thật nhiều kỷ niệm, cùng cười những chuyện chẳng đâu vào đâu và vẫn luôn đồng hành trong những cột mốc quan trọng của nhau.
+
+Chúc cô gái Phương của chúng ta luôn rạng rỡ, hạnh phúc, được yêu thương thật nhiều và lúc nào cũng sống đúng với những điều mình mong muốn. Tuổi mới phải thật bùng nổ nhaaa! Yêu đời, yêu bản thân và nhớ là phải vui thật nhiều đóooo 🫶🏻🎀`;
+
+        const chars = Array.from(birthdayText);
+        let charIdx = 0;
+        const typedEl = document.getElementById('typed-msg');
+        const wishStageEl = document.getElementById('wish-stage');
+
+        function startTyping() {
+            if (charIdx < chars.length) {
+                typedEl.innerHTML += chars[charIdx];
+                charIdx++;
+                wishStageEl.scrollTop = wishStageEl.scrollHeight;
+                setTimeout(startTyping, 24);
+            } else {
+                document.getElementById('cursor').style.display = 'none';
+                document.getElementById('wish-footer').classList.add('visible');
+                setTimeout(() => {
+                    wishStageEl.scrollTop = wishStageEl.scrollHeight;
+                }, 100);
+            }
+        }
+
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        });
+
+        let fireworks = [];
+        const icons = ['💜', '🌸', '🪻', '✨', '🎀', '🎂'];
+
+        function launchMagicBurst() {
+            for (let i = 0; i < 50; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                fireworks.push({
+                    x: bgCanvas.width / 2,
+                    y: bgCanvas.height / 2,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    icon: icons[Math.floor(Math.random() * icons.length)],
+                    size: Math.random() * 14 + 14,
+                    alpha: 1
+                });
+            }
+        }
+
+        function renderBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const f = fireworks[i];
+                f.x += f.vx;
+                f.y += f.vy;
+                f.vy += 0.05;
+                f.vx *= 0.98;
+                f.alpha -= 0.011;
+
+                bgCtx.save();
+                bgCtx.globalAlpha = Math.max(0, f.alpha);
+                bgCtx.font = `${f.size}px Arial`;
+                bgCtx.fillText(f.icon, f.x, f.y);
+                bgCtx.restore();
+
+                if (f.alpha <= 0) fireworks.splice(i, 1);
+            }
+            requestAnimationFrame(renderBg);
+        }
+        renderBg();
+    </script>
+</body>
+</html>
